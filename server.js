@@ -152,7 +152,7 @@ function summary(date) {
     blocks: work.map(b => {
       const d = b.tasks.filter(t => t.done).length;
       return { id: b.id, name: b.name, start: hhmm(b.start), end: hhmm(b.end), built: !!b.built, total: b.tasks.length, done: d, pct: b.tasks.length ? Math.round(100 * d / b.tasks.length) : 0,
-        tasks: b.tasks.map(t => ({ key: t.key, time: t.time == null ? null : hhmm(t.time), title: t.title, done: t.done, plan: t.plan, focus: Math.round(t.focus), focusSec: Math.round(t.focus * 60), pct: Math.round(100 * t.progress), notes: t.notes || '' })) };
+        tasks: b.tasks.map(t => ({ key: t.key, eline: t.file === planPath(date) ? t.line : null, time: t.time == null ? null : hhmm(t.time), title: t.title, done: t.done, plan: t.plan, focus: Math.round(t.focus), focusSec: Math.round(t.focus * 60), pct: Math.round(100 * t.progress), notes: t.notes || '' })) };
     })
   };
 }
@@ -208,7 +208,7 @@ function history() {
       kpis: parseKpis(read(planPath(d))),
       custom: parsePlan(read(planPath(d)) || '').custom.map(c => { c.tasks.forEach(t => { t.focusSec = Math.round((state.focus[d + '|cb|' + c.title + '|' + (t.time || '--') + '|' + t.title] || 0) * 60); }); return c; }),
       main: x.main.map(m => ({ text: m.text, done: m.done, line: m.line })),
-      blocks: x.blocks.filter(b => b.tasks.length || (x.hasPlan && x.date >= ymd(new Date()))).map(b => ({ id: b.id, name: b.name, start: b.start, end: b.end, slots: b.built ? [] : emptySlots(read(planPath(d)), b.id), tasks: b.tasks.map(t => ({ key: t.key, time: t.time, title: t.title, done: t.done, focus: t.focus, focusSec: t.focusSec, notes: t.notes })) })) };
+      blocks: x.blocks.filter(b => b.tasks.length || (x.hasPlan && x.date >= ymd(new Date()))).map(b => ({ id: b.id, name: b.name, start: b.start, end: b.end, slots: b.built ? [] : emptySlots(read(planPath(d)), b.id), tasks: b.tasks.map(t => ({ key: t.key, line: t.eline, time: t.time, title: t.title, done: t.done, focus: t.focus, focusSec: t.focusSec, notes: t.notes })) })) };
   });
 }
 /* stopwatch: counts up from the moment you press start on a task until you stop it; the time is logged to that task */
@@ -472,6 +472,16 @@ function deleteTask(date, key, line) {
   const src = read(file); if (src == null) return { ok: false, error: 'file missing' };
   const nl = src.includes('\r\n') ? '\r\n' : '\n', lines = src.split(/\r?\n/);
   if (!Number.isInteger(ln) || !ITEM.test(lines[ln] || '')) return { ok: false, error: 'line not a list item' };
+  /* deleting a timed task in a work block of the plan file clears the task but keeps its time slot (delete the empty slot to remove the line) */
+  const im = lines[ln].match(ITEM), tm = im && im[2].replace(STAMP, '').trim().match(/^(\d{1,2}(?::\d\d)?\s*(?:am|pm)?)(?![a-z0-9])\s*\S/i);
+  let hh = ln; while (hh >= 0 && !/^##\s/.test(lines[hh])) hh--;
+  if (tm && file === planPath(date) && hh >= 0 && /^##\s+(block:|.*work block \d)/i.test(lines[hh]) && /[ap]m|:/i.test(tm[1])) {
+    const pre = lines[ln].match(/^(\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s*)?)/)[1].replace(/\[[xX]\]/, '[ ]');
+    lines.splice(ln, 1 + noteCount(lines, ln), pre + tm[1].trim() + ' ');
+    fs.writeFileSync(file, lines.join(nl));
+    if (key && state.sw && state.sw.date === date && state.sw.key === key) { state.sw = null; saveState(); }
+    return { ok: true, cleared: true };
+  }
   lines.splice(ln, 1 + noteCount(lines, ln));
   fs.writeFileSync(file, lines.join(nl));
   if (key && state.sw && state.sw.date === date && state.sw.key === key) { state.sw = null; saveState(); }
