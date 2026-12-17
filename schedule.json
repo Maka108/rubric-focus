@@ -1,0 +1,15 @@
+{
+  "pomodoro": { "focus": 25, "short": 5, "long": 15, "longEvery": 4 },
+  "planAt": "20:00",
+  "buildAt": "20:30",
+  "blocks": [
+    { "id": "morning", "n": "01", "name": "Morning routine", "start": "06:00", "end": "08:00", "go": "go to mat, chant", "water": 3, "work": false, "file": "01 Morning routine.md" },
+    { "id": "work1", "n": "02", "name": "Work block 1", "start": "08:00", "end": "13:00", "go": "go to computer", "water": 4, "work": true, "file": "02 Work block 1.md" },
+    { "id": "rest", "n": "03", "name": "Eat, clean, rest", "start": "13:00", "end": "15:00", "go": "go to couch", "water": 3, "work": false, "file": "03 Eat clean rest.md" },
+    { "id": "work2", "n": "04", "name": "Work block 2", "start": "15:00", "end": "18:00", "go": "go to computer", "water": 3, "work": true, "file": "04 Work block 2.md" },
+    { "id": "evening", "n": "05", "name": "Eat, workout, feed dogs, sing", "start": "18:00", "end": "19:00", "go": "go to bed for 5 minutes", "water": 3, "work": false, "file": "05 Eat workout feed dogs sing.md" },
+    { "id": "work3", "n": "06", "name": "Work block 3", "start": "19:00", "end": "20:30", "go": "go to computer", "water": 0, "work": true, "file": "06 Work block 3.md" },
+    { "id": "wind", "n": "07", "name": "Clean and get in bed", "start": "20:30", "end": "21:00", "go": "go to bed with book", "water": 0, "work": false, "file": "07 Clean and get in bed.md" },
+    { "id": "sleep", "n": "08", "name": "Get in bed and sleep", "start": "21:00", "end": "21:30", "go": "go to bed", "water": 0, "work": false, "file": "08 Sleep.md" }
+  ]
+}

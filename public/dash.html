@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus - Today</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' fill='%23050504'/><path d='M24 6l18 10v16L24 42 6 32V16Z' fill='none' stroke='%23ff6b1a' stroke-width='3'/></svg>">
+<style>
+@font-face{font-family:Outfit;src:url('/outfit.woff2')}
+@font-face{font-family:Doto;src:url('/doto.woff2')}
+:root{--bg:#050504;--text:#e8e2d2;--muted:#8d8775;--accent:#ff6b1a;--teal:#2aa88a;--line:rgba(232,226,210,.22);--linedim:rgba(232,226,210,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Outfit,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 28px 60px}
+header{display:flex;align-items:center;gap:16px;border-top:2px solid var(--text);padding-top:14px}
+header h1{font-size:13px;font-weight:400;letter-spacing:4px;text-transform:uppercase}
+header h1 span{color:var(--accent)}
+header .sp{flex:1}
+.btn{background:transparent;border:1px solid var(--line);color:var(--muted);font:600 9.5px Outfit;letter-spacing:1.8px;padding:7px 11px;cursor:pointer;text-transform:uppercase}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.date{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.date b{color:var(--text);font-weight:400}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:34px;margin-top:20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.lbl{font-size:10.5px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:0 0 10px;display:flex;gap:10px}
+.lbl::after{content:'';flex:1;border-top:1px solid var(--linedim);margin-top:6px}
+.donut{position:relative;width:240px;height:240px;margin:6px auto 14px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:14}
+.donut .tr{stroke:var(--linedim)}.donut .pr{stroke:var(--accent);stroke-linecap:butt;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.3,1)}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .pct{font-family:Doto,Outfit;font-weight:900;font-size:62px;line-height:1;color:var(--accent)}
+.donut .cap{font-size:10.5px;letter-spacing:2.6px;color:var(--muted);margin-top:8px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-bottom:26px}
+.stats div b{display:block;font-size:26px;font-weight:300}
+.stats div span{font-size:9.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.week{display:flex;gap:8px;align-items:flex-end;height:96px;margin-bottom:6px}
+.week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:5px;font-size:9.5px;color:var(--muted);letter-spacing:1px}
+.week i{display:block;width:100%;background:var(--accent);min-height:2px;opacity:.9}
+.week .today i{outline:1px solid var(--text);outline-offset:2px}
+.block{margin-bottom:26px}
+.bhead{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.bhead b{font-size:15px;font-weight:500}
+.bhead span{font-size:11px;color:var(--muted);letter-spacing:1px}
+.bhead em{margin-left:auto;font-style:normal;font-size:12px;color:var(--accent);letter-spacing:1px}
+.bbar{height:6px;background:var(--linedim);margin-bottom:10px}
+.bbar i{display:block;height:100%;background:var(--accent);transition:width .8s}
+.task{display:grid;grid-template-columns:22px 62px 1fr 150px 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linedim);font-size:13.5px}
+.task .chk{width:18px;height:18px;border:1.5px solid var(--muted);cursor:pointer;display:grid;place-items:center;background:transparent;color:transparent}
+.task .chk:hover{border-color:var(--accent)}
+.task.done .chk{background:var(--accent);border-color:var(--accent);color:#050504}
+.task.done .ti{color:var(--muted);text-decoration:line-through}
+.task .tm{font-size:11.5px;color:var(--muted);letter-spacing:1px}
+.task .mini{height:4px;background:var(--linedim)}.task .mini i{display:block;height:100%;background:var(--teal)}
+.task.done .mini i{background:var(--accent)}
+.task .p{font-size:11.5px;text-align:right;color:var(--muted)}
+.empty{color:var(--muted);font-size:12.5px;line-height:1.6;padding:6px 0 18px}
+.main3 .task{grid-template-columns:22px 1fr}
+.msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#24221c;border:1px solid var(--line);padding:9px 14px;font-size:12px;letter-spacing:1px;opacity:0;transition:opacity .25s;pointer-events:none}
+.msg.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>RUBRIC <span>Focus</span></h1><span class="sp"></span>
+    <a class="btn" href="/history" style="text-decoration:none">All days</a>
+    <button class="btn" id="bTimer">Start timer</button>
+    <button class="btn" id="bPlan">Open plan in Obsidian</button>
+    <button class="btn" id="bGen">Build files now</button>
+  </header>
+  <div class="date"><button class="btn" id="prev">&lt;</button><b id="dlabel">-</b><button class="btn" id="next">&gt;</button><button class="btn" id="today">Today</button></div>
+  <div class="grid">
+    <div>
+      <div class="lbl">Done</div>
+      <div class="donut"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="pr" cx="60" cy="60" r="52"/></svg>
+        <div class="mid"><div class="pct" id="pct">0%</div><div class="cap" id="cap">0 of 0</div></div></div>
+      <div class="stats"><div><b id="sPomo">0</b><span>pomodoros</span></div><div><b id="sFocus">0</b><span>min focused</span></div><div><b id="sTasks">0</b><span>tasks done</span></div></div>
+      <div class="lbl">Last 7 days</div>
+      <div class="week" id="week"></div>
+    </div>
+    <div>
+      <div class="lbl">3 main things</div>
+      <div class="main3 block" id="main"></div>
+      <div id="blocks"></div>
+    </div>
+  </div>
+</div>
+<div class="msg" id="msg"></div>
+<script>
+const $ = id => document.getElementById(id);
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const shift = (s, n) => { const [a, b, c] = s.split('-').map(Number); const d = new Date(a, b - 1, c + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const nice = t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h >= 12 ? 'pm' : 'am'); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const post = (u, b) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({}));
+const toast = t => { const m = $('msg'); m.textContent = t; m.classList.add('show'); setTimeout(() => m.classList.remove('show'), 2600); };
+let date = new URLSearchParams(location.search).get('date') || todayStr();
+
+async function load() {
+  const r = await (await fetch('/api/dashboard?date=' + date)).json(), s = r.summary;
+  const d = new Date(date + 'T00:00:00');
+  $('dlabel').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const C = 2 * Math.PI * 52; $('pr').style.strokeDasharray = C; $('pr').style.strokeDashoffset = C * (1 - s.pct / 100);
+  $('pct').textContent = s.pct + '%'; $('cap').textContent = s.done + ' of ' + s.total + ' ' + (s.total ? s.basis : 'planned');
+  $('sPomo').textContent = s.pomos; $('sFocus').textContent = s.focusMin; $('sTasks').textContent = s.done;
+  $('week').innerHTML = r.week.map(w => `<div class="${w.date === date ? 'today' : ''}" title="${w.date}: ${w.done}/${w.total}"><i style="height:${Math.max(2, w.pct)}%"></i>${w.dow}</div>`).join('');
+  $('main').innerHTML = s.main.length ? s.main.map((m, i) => `<div class="task ${m.done ? 'done' : ''}"><button class="chk" data-k="${esc('main|--|' + m.text)}" data-d="${m.done ? 0 : 1}">&#10003;</button><span class="ti">${i + 1}. ${esc(m.text)}</span></div>`).join('') : '<div class="empty">Blank. Fill the 3 main things in the plan file (8pm).</div>';
+  $('blocks').innerHTML = s.blocks.map(b => `<div class="block"><div class="bhead"><b>${esc(b.name)}</b><span>${nice(b.start)} - ${nice(b.end)}</span><em>${b.done}/${b.total} &middot; ${b.pct}%</em></div><div class="bbar"><i style="width:${b.pct}%"></i></div>${
+    b.tasks.length ? b.tasks.map(t => `<div class="task ${t.done ? 'done' : ''}"><button class="chk" data-k="${esc(t.key)}" data-d="${t.done ? 0 : 1}">&#10003;</button><span class="tm">${t.time ? nice(t.time) : '&ndash;'}</span><span class="ti">${esc(t.title)}</span><span class="mini"><i style="width:${t.pct}%"></i></span><span class="p">${t.pct}%</span></div>`).join('') : '<div class="empty">No tasks yet. Add timed lines (08:00 task) under this block in the plan file.</div>'}</div>`).join('');
+  document.querySelectorAll('.chk').forEach(b => b.onclick = async () => { await post('/api/task', { date, key: b.dataset.k, done: b.dataset.d === '1' }); load(); });
+}
+$('prev').onclick = () => { date = shift(date, -1); load(); };
+$('next').onclick = () => { date = shift(date, 1); load(); };
+$('today').onclick = () => { date = todayStr(); load(); };
+$('bTimer').onclick = async () => { const r = await post('/api/launch-timer'); toast(r.ok ? (r.already ? 'Timer already open (pinned on top)' : 'Timer opening...') : 'Timer failed: ' + (r.error || '')); };
+$('bPlan').onclick = async () => { const r = await post('/api/open-plan', { date }); toast(r.ok ? 'Opening in Obsidian...' : 'No plan file for ' + date); };
+$('bGen').onclick = async () => { const r = await post('/api/generate', { date }); toast(r.ok ? 'Built block files: ' + r.tasks + ' tasks, ' + r.main + ' main things' : 'Not built: ' + r.reason); load(); };
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>

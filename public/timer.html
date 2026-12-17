@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Timer</title>
+<style>
+@font-face{font-family:Outfit;src:url('/outfit.woff2')}
+@font-face{font-family:Doto;src:url('/doto.woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050504;--fg:#e8e2d2;--muted:#8d8775;--acc:#ff6b1a;--brk:#2aa88a;--track:rgba(232,226,210,.14);--btn:rgba(232,226,210,.08);--btnfg:#e8e2d2}
+body.skin-cream{--bg:#f1e8d8;--fg:#2a2118;--muted:#8a7a66;--acc:#e8572a;--brk:#3d8f6b;--track:rgba(42,33,24,.12);--btn:rgba(42,33,24,.08);--btnfg:#2a2118}
+body{background:var(--bg);color:var(--fg);font-family:Outfit,sans-serif;height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none}
+body.brk{--acc:var(--brk)}
+#app{height:100%;display:flex;flex-direction:column;padding:8px 14px 8px}
+.top,.face,.phase,.pomos,.task,.sub,.tbar,.ctl{flex-shrink:0}
+.top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--muted);border-top:2px solid var(--fg);padding-top:6px}
+body.skin-cream .top{border-top-color:var(--acc)}
+#blk{color:var(--acc)}
+.face{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;margin:6px 0 4px}
+.ring,.dots,.sbar{display:none}
+.time{font-weight:300;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+.phase{font-size:10px;letter-spacing:3px;color:var(--acc);margin-top:5px;text-align:center}
+.pomos{display:flex;gap:5px;justify-content:center;margin-top:5px}
+.pomos i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--acc)}
+.pomos i.on{background:var(--acc)}
+.task{font-size:15px;font-weight:500;text-align:center;line-height:1.25;max-height:38px;overflow:hidden;margin-top:2px}
+.sub{font-size:11px;color:var(--muted);text-align:center;margin-top:2px;line-height:1.3;min-height:28px}
+.tbar{height:3px;background:var(--track);margin:7px 0 0;border-radius:2px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s}
+.ctl{display:flex;gap:8px;justify-content:center;margin-top:auto;padding-top:6px}
+.ctl button{background:var(--btn);border:1px solid var(--track);color:var(--btnfg);width:46px;height:34px;border-radius:7px;cursor:pointer;display:grid;place-items:center;font:600 9px Outfit;letter-spacing:1.4px}
+.ctl button:hover{border-color:var(--acc);color:var(--acc)}
+.ctl button.main{background:var(--acc);border-color:var(--acc);color:#050504;width:62px}
+.ctl svg{width:17px;height:17px;fill:currentColor}
+.ctl button svg.st{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#alarmbar{display:none;position:fixed;inset:0;z-index:50;background:var(--acc);color:#050504;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:Outfit,sans-serif;animation:alarmflash .6s steps(2) infinite}
+#alarmbar b{font-size:34px;letter-spacing:4px;font-weight:700}
+#alarmbar span{font-size:11px;letter-spacing:2px;opacity:.8}
+body.alarm #alarmbar{display:flex}
+@keyframes alarmflash{0%{filter:none}50%{filter:brightness(.55)}}
+.checks{display:flex;gap:18px;justify-content:center;margin-top:8px;flex-shrink:0;font-size:12px;color:var(--fg)}
+.checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.checks label.off{opacity:.35;pointer-events:none}
+.skinname{position:fixed;right:8px;bottom:3px;font-size:8px;letter-spacing:1.6px;color:var(--muted);opacity:.7;pointer-events:none}
+
+/* 1 RING - dark RUBRIC ring (dark watch-face timers) */
+.skin-ring .ring{display:block;width:100px;height:100px}
+.skin-ring .face .time{position:absolute;font-size:26px}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .tr{stroke:var(--track)}.ring .pr{stroke:var(--acc);transition:stroke-dashoffset .3s linear}
+/* 2 BAR - one wide slim strip */
+.skin-bar .face{flex-direction:column;align-items:stretch;margin-top:10px}
+.skin-bar .face .time{font-size:62px;font-weight:200;text-align:left}
+.skin-bar .sbar{display:block;height:10px;background:var(--track);border-radius:5px;margin-top:8px;overflow:hidden}
+.skin-bar .sbar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .3s linear}
+.skin-bar .task,.skin-bar .sub{text-align:left}
+/* 3 DOTS - one dot per minute that runs out */
+.skin-dots .face{flex-direction:column;gap:6px}
+.skin-dots .dots{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;width:100%;max-width:300px}
+.dots b{aspect-ratio:1;border-radius:50%;background:var(--track)}
+.dots b.on{background:var(--acc)}
+.skin-dots .face .time{font-size:40px}
+/* 4 CREAM - warm light card, thick ring */
+.skin-cream .ring{display:block;width:100px;height:100px}
+.skin-cream .face .time{position:absolute;font-size:26px;font-weight:500}
+.skin-cream .ring circle{stroke-width:10}
+.skin-cream .ctl button.main{color:#fff}
+/* 5 MATRIX - dot-matrix digits like the OS */
+.skin-matrix .face{flex-direction:column}
+.skin-matrix .face .time{font-family:Doto,monospace;font-weight:900;font-size:76px;color:var(--acc);letter-spacing:0}
+.skin-matrix .sbar{display:block;height:8px;width:100%;margin-top:6px;background:repeating-linear-gradient(90deg,var(--track) 0 6px,transparent 6px 9px);position:relative}
+.skin-matrix .sbar i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 9px);width:100%;transition:width .3s linear}
+</style>
+</head>
+<body class="skin-ring">
+<div id="app">
+  <div class="top"><span id="blk">-</span><span id="clk"></span></div>
+  <div class="face">
+    <svg class="ring" viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="pr" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg>
+    <div class="time" id="time">25:00</div>
+    <div class="dots" id="dots"></div>
+    <div class="sbar"><i id="sfill"></i></div>
+  </div>
+  <div class="phase" id="phase">FOCUS</div>
+  <div class="pomos" id="pomos"></div>
+  <div class="task" id="task">...</div>
+  <div class="sub" id="sub"></div>
+  <div class="tbar"><i id="tfill"></i></div>
+  <div class="checks"><label id="lwater"><input type="checkbox" id="cwater"><span id="cwaterl">water</span></label><label id="ldone" class="off"><input type="checkbox" id="cdone"><span>Complete</span></label></div>
+  <div class="ctl">
+    <button id="bskin" title="Change look (S)">LOOK</button>
+    <button id="bskip" title="Skip (N)"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>
+    <button id="bplay" class="main" title="Start / pause (Space)"><svg id="iplay" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="bdone" title="Task done (D)"><svg class="st" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+  </div>
+</div>
+<div id="alarmbar"><b>STOP ALARM</b><span id="alarmwhat">click anywhere, or press Space</span></div>
+<div class="skinname" id="skinname"></div>
+<script>
+const $ = id => document.getElementById(id);
+const SKINS = ['ring', 'bar', 'dots', 'cream', 'matrix'];
+const KEY = 'focusTimer.v1';
+let POMO = { focus: 25, short: 5, long: 15, longEvery: 4 };
+let S = { phase: 'focus', running: false, remainMs: 25 * 60000, endsAt: 0, count: 0, skin: 'ring', task: null, logged: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+let INFO = null, lastTask = undefined;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const dur = p => (p === 'focus' ? POMO.focus : p === 'long' ? POMO.long : POMO.short) * 60000;
+const nice = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h >= 12 ? 'pm' : 'am'); };
+const hm = t => { const [h, m] = t.split(':').map(Number); return nice(h * 60 + m); };
+const left = m => m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min';
+const post = (u, b) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({}));
+
+/* chime: two soft tones */
+let ac;
+/* alarm: 3 rounds of a rising two-tone beep, loud enough to notice (used at task start, task end, pomodoro end) */
+/* The alarm repeats (rounds of beeps) for up to 40 seconds until you hit STOP (button, click anywhere on the red bar, Space or Esc). */
+let alarmT = null, alarmEnd = 0;
+function beepRound() { }   /* sound comes from the server (Windows), which also lets STOP silence it */
+function stopAlarm() { if (alarmT) { clearInterval(alarmT); alarmT = null; } document.body.classList.remove('alarm'); }
+function chime() {
+  post('/api/alert'); stopAlarm();
+  document.body.classList.add('alarm'); alarmEnd = Date.now() + 40000;
+  beepRound(); alarmT = setInterval(() => { if (Date.now() > alarmEnd) stopAlarm(); else beepRound(); }, 1300);
+}
+addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { } }, { once: true });
+
+function flush() {   /* log whole focus minutes since the last flush against the current task */
+  if (S.phase !== 'focus') return;
+  const elapsed = Math.floor(((S.full || dur('focus')) - S.remainMs) / 60000), add = elapsed - (S.logged || 0);
+  if (add > 0) { post('/api/pomodoro', { key: S.task, minutes: add }); S.logged = elapsed; }
+}
+function start() {
+  if (S.waiting) {   /* first press on a new task: this is the real start time */
+    S.waiting = false;
+    if (S.until != null && S.phase === 'focus') { const d = new Date(), nowMin = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, rem = (S.until - nowMin) * 60000; if (rem > 0) { S.full = S.exact ? rem : Math.min(dur('focus'), rem); S.remainMs = S.full; } }
+    if (S.task) post('/api/started', { key: S.task });
+  }
+  S.running = true; S.endsAt = Date.now() + S.remainMs; save();
+}
+function pause() { if (!S.running) return; S.remainMs = Math.max(0, S.endsAt - Date.now()); S.running = false; flush(); save(); }
+/* cap = ms: a timed task shorter than the pomodoro shortens the countdown so it ends with the task */
+function setPhase(p, run, cap, exact) { S.phase = p; S.exact = !!exact; S.full = cap > 0 ? (exact ? cap : Math.min(dur(p), cap)) : dur(p); S.remainMs = S.full; S.logged = 0; S.running = false; if (run) start(); save(); }
+function complete() {
+  chime();
+  if (S.phase === 'focus' && S.full && (S.exact || S.full < dur('focus'))) { S.remainMs = 0; flush(); S.running = false; save(); return; }   /* short timed task: ends with the task, no break, not a full pomodoro */
+  if (S.phase === 'focus') { S.remainMs = 0; flush(); S.count++; post('/api/pomodoro', { completed: true }); setPhase(S.count % POMO.longEvery === 0 ? 'long' : 'short', true); }
+  else setPhase('focus', true);
+}
+function skip() { pause(); if (S.phase === 'focus') setPhase('short', true); else setPhase('focus', true); }
+async function done() {
+  if (!INFO || !INFO.task) return;
+  pause(); await post('/api/task', { date: INFO.date, key: INFO.task.key, done: true });
+  await poll(); if (!S.running && INFO && INFO.task) setPhase('focus', true);
+}
+function cycleSkin() { S.skin = SKINS[(SKINS.indexOf(S.skin) + 1) % SKINS.length]; save(); }
+
+async function poll() {
+  try {
+    INFO = await (await fetch('/api/now')).json(); POMO = INFO.pomo || POMO;
+    const k = INFO.task ? INFO.task.key : null, inWork = INFO.block && INFO.block.work;
+    if (lastTask !== undefined && k !== lastTask || (lastTask === undefined && k !== S.task)) {
+      flush(); S.task = k;
+      if (lastTask !== undefined) chime();   /* a task started or ended */
+      if (k && inWork) {
+        let cap; const u = INFO.task.until; S.until = null;
+        if (u) { const [h, m] = u.split(':').map(Number); S.until = h * 60 + m; cap = (S.until - INFO.minute) * 60000; }
+        setPhase('focus', false, cap); S.waiting = true;   /* you press start, so the real start time is logged */
+      } else if (!k) { pause(); S.waiting = false; setPhase('focus', false); }
+      save();
+    }
+    /* eat / rest / sleep blocks: one countdown for the whole block, from the moment you press start until the block ends (not a 25 minute pomodoro) */
+    const bid = INFO.block ? INFO.block.id : null;
+    if (bid !== S.blockId) {
+      S.blockId = bid;
+      if (INFO.block && !INFO.block.work) { pause(); S.until = INFO.block.end; setPhase('focus', false, (INFO.block.end - INFO.minute) * 60000, true); S.waiting = true; }
+      save();
+    }
+    lastTask = k;
+  } catch (e) { INFO = null; }
+}
+
+function render() {
+  if (S.running) { S.remainMs = Math.max(0, S.endsAt - Date.now()); if (S.remainMs <= 0) complete(); }
+  const sk = SKINS.includes(S.skin) ? S.skin : 'ring';
+  document.body.className = 'skin-' + sk + (S.phase !== 'focus' ? ' brk' : '');
+  $('skinname').textContent = (SKINS.indexOf(sk) + 1) + '/5 ' + sk.toUpperCase();
+  const sec = Math.ceil(S.remainMs / 1000), full = S.full || dur(S.phase), frac = S.remainMs / full;
+  $('time').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  $('phase').textContent = (S.phase === 'focus' ? 'FOCUS' : S.phase === 'long' ? 'LONG BREAK' : 'SHORT BREAK') + (S.running ? '' : S.waiting ? '  -  PRESS START' : '  -  PAUSED');
+  const C = 2 * Math.PI * 52; $('pr').style.strokeDasharray = C; $('pr').style.strokeDashoffset = C * (1 - frac);
+  $('sfill').style.width = (frac * 100) + '%';
+  const nDots = Math.round(full / 60000), dots = $('dots');
+  if (dots.children.length !== nDots) dots.innerHTML = '<b></b>'.repeat(nDots);
+  const on = Math.ceil(S.remainMs / 60000); [...dots.children].forEach((d, i) => d.classList.toggle('on', i < on));
+  const cyc = S.count % POMO.longEvery; $('pomos').innerHTML = Array.from({ length: POMO.longEvery }, (_, i) => `<i class="${i < cyc ? 'on' : ''}"></i>`).join('');
+  $('iplay').innerHTML = S.running ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  const d = new Date(); $('clk').textContent = nice(d.getHours() * 60 + d.getMinutes());
+  if (!INFO) { $('blk').textContent = 'OFFLINE'; $('task').textContent = 'Focus server not reachable'; $('sub').textContent = 'run start-server.cmd'; return; }
+  const b = INFO.block, t = INFO.task;
+  const hasWater = !!(b && b.water); $('lwater').style.display = hasWater ? '' : 'none';
+  if (hasWater) { $('cwaterl').textContent = b.water + ' cups water'; if (document.activeElement !== $('cwater')) $('cwater').checked = t ? !!t.waterDone : !!b.waterDone; }
+  $('ldone').classList.toggle('off', !t); if (!t) $('cdone').checked = false;
+  $('blk').textContent = b ? b.name : (INFO.night ? 'Day done' : 'Before the day');
+  let sub = '', pct = 0;
+  if (b && b.work) {
+    $('task').textContent = t ? t.title : (INFO.nextTask ? 'Next: ' + INFO.nextTask.title : 'No task right now');
+    const bits = [];
+    if (t && t.time) bits.push(hm(t.time) + (t.until ? ' - ' + hm(t.until) : ''));
+    else if (INFO.source === 'main') bits.push('main thing');
+    else if (INFO.nextTask) bits.push('at ' + nice(INFO.nextTask.time) + ' (in ' + left(INFO.nextTask.startsIn) + ')');
+    bits.push('block ends ' + nice(b.end) + ' (' + left(b.left) + ')');
+    sub = bits.join(' · ') + '<br>' + b.go + (b.water ? ' · ' + b.water + ' cups water' : '');
+    if (t && t.time && t.plan) { const [h, m] = t.time.split(':').map(Number), s0 = h * 60 + m; pct = Math.max(0, Math.min(1, (INFO.minute - s0) / t.plan)); }
+    else pct = Math.max(0, Math.min(1, (INFO.minute - b.start) / (b.end - b.start)));
+  } else if (b) {
+    $('task').textContent = b.name;
+    sub = b.go + (b.water ? ' · ' + b.water + ' cups water' : '') + '<br>ends ' + nice(b.end) + ' (' + left(b.left) + ')';
+    pct = Math.max(0, Math.min(1, (INFO.minute - b.start) / (b.end - b.start)));
+  } else {
+    $('task').textContent = INFO.night ? 'Plan tomorrow, then sleep' : 'Starts ' + (INFO.nextBlock ? nice(INFO.nextBlock.start) : '');
+    sub = INFO.nextBlock ? INFO.nextBlock.name + ' in ' + left(INFO.nextBlock.startsIn) : '';
+  }
+  $('sub').innerHTML = sub; $('tfill').style.width = (pct * 100) + '%';
+}
+
+$('bplay').onclick = () => { S.running ? pause() : start(); };
+$('bskip').onclick = skip; $('bdone').onclick = done; $('bskin').onclick = cycleSkin;
+$('cwater').onchange = () => { const on = $('cwater').checked; if (INFO && INFO.block) { if (INFO.task) INFO.task.waterDone = on; else INFO.block.waterDone = on; } post('/api/water', { block: INFO && INFO.block ? INFO.block.id : '', done: on, key: INFO && INFO.task ? INFO.task.key : '' }); };
+$('cdone').onchange = () => { if ($('cdone').checked) { done(); setTimeout(() => { $('cdone').checked = false; }, 600); } };
+$('alarmbar').onclick = () => { stopAlarm(); post('/api/alarm-stop'); };
+addEventListener('keydown', e => { if (alarmT && (e.code === 'Space' || e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); stopAlarm(); post('/api/alarm-stop'); return; } if (e.code === 'Space') { e.preventDefault(); $('bplay').click(); } else if (e.key === 'n') skip(); else if (e.key === 'd') done(); else if (e.key === 's') cycleSkin(); });
+addEventListener('beforeunload', () => { if (S.running) { S.remainMs = Math.max(0, S.endsAt - Date.now()); } save(); });
+if (S.running) { S.endsAt = S.endsAt || Date.now() + S.remainMs; }
+poll().then(() => { setInterval(poll, 5000); });
+setInterval(render, 250); setInterval(save, 2000); render();
+</script>
+</body>
+</html>
