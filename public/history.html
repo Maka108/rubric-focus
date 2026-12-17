@@ -203,7 +203,7 @@ header .sp{flex:1}
   <div class="lbl clbl" data-k="__main">Plan completed, every day<span class="mini" id="miniMain"></span></div>
   <div class="chartbox"><div class="chart" id="chart"></div></div>
   <div id="cbcharts"></div>
-  <div class="addt addb"><input id="nbT" placeholder="New work block title (adds a block and its own chart)" maxlength="80"><button id="nbB">ADD BLOCK</button></div>
+  <div class="addt addb"><input id="nbT" placeholder="New tracker section title (adds a section with its own chart)" maxlength="80"><button id="nbB">ADD TRACKER SECTION</button></div>
   <div class="lbl">Day by day</div>
   <div id="list"></div>
 </div>
@@ -557,7 +557,7 @@ async function addTaskFrom(box) {
   const inp = box.querySelector('input'), av = box.querySelector('.addv'), ao = box.querySelector('.addo'), vv = av ? av.value.replace(/[^0-9.\-]/g, '') : '', oo = ao ? ao.value.replace(/[^0-9]/g, '') : ''; let text = inp.value.trim(); const ks = box.querySelector('.addk'), kq = box.querySelector('.addq'); if (text && ks && ks.value) text += kpiTag(ks.value, Math.max(1, parseInt(kq && kq.value, 10) || 1)); if (text && vv) text += ' | $' + vv; if (text && oo) text += ' | offers ' + oo; if (!text || !box.dataset.block) return;
   try { const j = await (await fetch('/api/addtask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: box.dataset.date, block: box.dataset.block, text }) })).json(); if (j.ok) { inp.value = ''; if (av) av.value = ''; if (ao) ao.value = ''; if (ks) ks.value = ''; if (kq) { kq.value = 1; kq.style.display = 'none'; } SIG = ''; load(true); } else inp.placeholder = 'Could not add: ' + (j.error || '?'); } catch (x) { }
 }
-$('nbB').onclick = async () => { const i = $('nbT'), t = i.value.trim(); if (!t) return; try { const j = await (await fetch('/api/addblock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: TODAY, title: t }) })).json(); if (j.ok) { i.value = ''; i.placeholder = 'New work block title (adds a block and its own chart)'; SIG = ''; load(true); } else i.placeholder = 'Could not add: ' + (j.error || '?'); } catch (x) { } };
+$('nbB').onclick = async () => { const i = $('nbT'), t = i.value.trim(); if (!t) return; try { const j = await (await fetch('/api/addblock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: TODAY, title: t }) })).json(); if (j.ok) { i.value = ''; i.placeholder = 'New tracker section title (adds a section with its own chart)'; SIG = ''; load(true); } else i.placeholder = 'Could not add: ' + (j.error || '?'); } catch (x) { } };
 $('nbT').addEventListener('keydown', e => { if (e.key === 'Enter') $('nbB').click(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.addt')) addTaskFrom(e.target.closest('.addt')); });
 /* notes under a task: opens a box below the row; saved as indented "> " lines under the task in the plan file */
