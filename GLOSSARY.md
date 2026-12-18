@@ -11,8 +11,11 @@
 - [x] **KPI tag** - The link from a Task to a Weekly KPI, picked from a dropdown when adding the task. A tagged task carries a number (default 1) that counts toward Progress only once the task is checked. An untagged task counts as 1 on the daily bars and does not touch any Weekly KPI.
 - [x] **Tracker section** - A named section with its own bar chart, created by the "Add tracker section" button. It holds Blocks for each day. (Not to be confused with **Block**.)
 - [ ] **Reminder assistant** - The AI that manages the day: it reads the day's Tasks and Blocks, messages you about them, takes your KPI answers, and starts the next timer.
-- [ ] **Heads-up** - A message sent about 10 minutes before a Task or Block starts.
-- [ ] **Check-in** - A message sent during a Task or Block asking whether it is getting done. Can be repeated.
+- [x] **Heads-up** - One message sent 10 minutes before the next Block starts. It names the upcoming Task and, if the current Task is not ticked, asks how it is going.
+- [x] **Check-in** - A message sent at the end of a Block, only if its Task is not ticked. There is no halfway Check-in.
 - [ ] **Wrap-up** - A message sent when a Task or Block ends or is checked off, asking whether its KPI was completed or what percentage.
-- [ ] **Tone file** - A markdown file you edit each day (for example "strict and persistent") that sets how the Reminder assistant talks.
-- [ ] **Channel** - How a message reaches you: text, voice message, or phone call.
+- [x] **Tone file** - `tone.md` in the daily assistant folder, edited each day (for example "strict and persistent"). It sets how the Reminder assistant talks.
+- [ ] **Channel** - How a message reaches you. Telegram (text plus voice note) first; WhatsApp or a phone call may be tried later.
+
+- [ ] **Brain** - The model that writes the Reminder assistant's messages. To be chosen by testing.
+- [ ] **Assistant folder** - The Obsidian folder `KPIGAMES/KPI GAMES/DAILY SCHEDULE/daily assistant`, holding the Tone file and one markdown copy of each day's plan.
